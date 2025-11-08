@@ -1,0 +1,813 @@
+/* --- Fontes --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+    /* Impede o scroll do body quando o overlay estiver ativo */
+}
+
+/* --- Classes Utilitárias --- */
+.hidden {
+    display: none;
+}
+
+/* --- Estilos do Timer (SVG e Texto) --- */
+#timer-display-text {
+    font-family: 'Roboto Mono', monospace;
+    transition: color 0.5s ease-in-out, transform 0.2s ease-in-out;
+}
+
+.timer-track {
+    stroke: #f3f4f6; /* gray-100 */
+}
+.dark .timer-track {
+    stroke: #374151; /* gray-700 */
+}
+
+.timer-progress {
+    transition: stroke 0.5s ease-in-out, stroke-dashoffset 0.3s linear;
+}
+
+/* --- Cores Dinâmicas do Timer --- */
+.timer-text-color-green { color: #22c55e; }
+.timer-text-color-yellow { color: #eab308; }
+.timer-text-color-red { color: #ef4444; }
+
+.timer-stroke-color-green { stroke: #22c55e; }
+.timer-stroke-color-yellow { stroke: #eab308; }
+.timer-stroke-color-red { stroke: #ef4444; }
+
+/* --- Animação de Pulsação do Timer (Vermelho) --- */
+@keyframes pulse-light {
+    0%, 49% { color: #ef4444; } /* red-500 */
+    50%, 100% { color: #1f2937; } /* gray-800 */
+}
+@keyframes pulse-dark {
+    0%, 49% { color: #f87171; } /* red-400 */
+    50%, 100% { color: #f9fafb; } /* gray-50 */
+}
+.timer-pulse-red-text {
+    animation: pulse-light 1s steps(2, end) infinite;
+}
+.dark .timer-pulse-red-text {
+    animation-name: pulse-dark;
+}
+
+/* --- Estilos de Overlay (Timer, Config, etc.) --- */
+.app-container-blur {
+    filter: blur(5px);
+    transform: scale(0.98);
+    opacity: 0.8;
+}
+
+/* Animação de entrada/saída dos modais */
+.timer-overlay {
+    transition: opacity 0.3s ease-in-out;
+}
+.timer-overlay .timer-card {
+    transition: all 0.3s ease-in-out;
+}
+.timer-overlay.active {
+    opacity: 1;
+}
+.timer-overlay.active .timer-card {
+    transform: scale(1);
+    opacity: 1;
+}
+
+/* --- Contador de Palavras (Timer) --- */
+.word-counter-error {
+    color: #ef4444; /* red-500 */
+    font-weight: 500;
+}
+.dark .word-counter-error {
+    color: #f87171; /* red-400 */
+}
+
+/* Botão de salvar desabilitado (Timer) */
+#save-timer-summary-btn:disabled {
+    background-color: #9ca3af; /* gray-400 */
+    color: #e5e7eb; /* gray-200 */
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+.dark #save-timer-summary-btn:disabled {
+    background-color: #4b5563; /* gray-600 */
+    color: #9ca3af; /* gray-400 */
+}
+
+/* --- Seletor de Cor (Configurações) --- */
+#color-theme-picker {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    /* Força o input a ser um círculo perfeito */
+    width: 2.5rem; /* w-10 */
+    height: 2.5rem; /* h-10 */
+    border-radius: 9999px; /* rounded-full */
+}
+#color-theme-picker::-webkit-color-swatch {
+    border-radius: 9999px;
+    border: none;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+}
+#color-theme-picker::-moz-color-swatch {
+    border-radius: 9999px;
+    border: none;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+}
+
+/* --- Botões de Visualização (Dia/Semana/Mês) --- */
+.view-toggle-btn {
+    padding: 0.5rem 1.25rem;
+    font-size: 0.875rem; /* text-sm */
+    font-weight: 500; /* medium */
+    background-color: #ffffff; /* white */
+    border: 1px solid #d1d5db; /* gray-300 */
+    color: #374151; /* gray-700 */
+    transition: all 0.2s ease-in-out;
+}
+.view-toggle-btn:hover {
+    background-color: #f3f4f6; /* gray-100 */
+}
+.view-toggle-btn.active {
+    background-color: var(--color-primary-600);
+    color: #ffffff; /* white */
+    border-color: var(--color-primary-600);
+}
+.dark .view-toggle-btn {
+    background-color: #374151; /* gray-700 */
+    border-color: #4b5563; /* gray-600 */
+    color: #d1d5db; /* gray-300 */
+}
+.dark .view-toggle-btn:hover {
+    background-color: #4b5563; /* gray-600 */
+}
+.dark .view-toggle-btn.active {
+    background-color: var(--color-primary-700);
+    color: #ffffff; /* white */
+    border-color: var(--color-primary-700);
+}
+
+/* --- Barra de Pesquisa Animada --- */
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    transition: border-color 0.3s ease-in-out, background-color 0.3s ease-in-out;
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    padding: 0.125rem;
+}
+.search-icon-btn {
+    position: absolute;
+    right: 0.375rem;
+    top: 50%;
+    transform: translateY(-50%) scale(1);
+    padding: 0.25rem;
+    border-radius: 9999px;
+    cursor: pointer;
+    color: #6b7280; /* gray-500 */
+    transition: color 0.2s, transform 0.2s ease-in-out;
+    z-index: 10;
+}
+.search-icon-btn:hover {
+    color: var(--color-primary-600);
+    transform: translateY(-50%) scale(1.1);
+}
+.search-icon-btn:active {
+    transform: translateY(-50%) scale(0.95);
+}
+.dark .search-icon-btn {
+    color: #9ca3af; /* gray-400 */
+}
+.dark .search-icon-btn:hover {
+    color: var(--color-primary-400);
+}
+.search-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+.search-input {
+    width: 0;
+    opacity: 0;
+    padding: 0.25rem 0.5rem;
+    padding-right: 0.5rem;
+    border: none;
+    background-color: transparent;
+    color: #1f2937; /* gray-800 */
+    font-size: 0.875rem; /* text-sm */
+    transition: width 0.3s ease-in-out, 
+                opacity 0.3s ease-in-out, 
+                padding-right 0.3s ease-in-out;
+    pointer-events: none;
+    border-radius: 9999px;
+}
+.dark .search-input {
+    color: #f3f4f6; /* gray-100 */
+}
+/* Estado Ativo */
+.search-container.active {
+    border-color: #d1d5db; /* gray-300 */
+    background-color: #f9fafb; /* gray-50 */
+}
+.dark .search-container.active {
+    border-color: #4b5563; /* gray-600 */
+    background-color: #374151; /* gray-700 */
+}
+.search-container.active .search-input {
+    width: 160px;
+    opacity: 1;
+    padding-right: 2.5rem;
+    pointer-events: auto;
+}
+.search-container.active .search-icon-btn {
+    color: var(--color-primary-600);
+}
+.dark .search-container.active .search-icon-btn {
+    color: var(--color-primary-400);
+}
+.search-input:focus {
+    outline: none;
+}
+
+/* --- Animação da Lupa (Olho Piscando) --- */
+.search-eye-lid, .search-eye-pupil {
+    opacity: 0;
+    transform-origin: center;
+    transition: opacity 0.2s ease-in-out;
+    fill: currentColor;
+}
+.search-eye-lid {
+    transform: scaleY(0); /* Começa aberto */
+}
+@keyframes blink {
+    0%, 80% { transform: scaleY(0); } /* Aberto */
+    85%, 95% { transform: scaleY(1.2); } /* Fechado */
+    100% { transform: scaleY(0); } /* Aberto */
+}
+@keyframes blink-pupil {
+    0%, 80% { opacity: 1; } /* Visível */
+    85%, 95% { opacity: 0; } /* Escondido */
+    100% { opacity: 1; } /* Visível */
+}
+.search-icon-btn:hover .search-eye-lid {
+    opacity: 1;
+    animation: blink 2.5s infinite 0.5s;
+}
+.search-icon-btn:hover .search-eye-pupil {
+    opacity: 1;
+    animation: blink-pupil 2.5s infinite 0.5s;
+}
+
+
+/* --- Estilos do Calendário (Visão Mês) --- */
+.calendar-day {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e5e7eb; /* gray-200 */
+    border-radius: 0.5rem; /* rounded-lg */
+    background-color: #f9fafb; /* gray-50 */
+    transition: background-color 0.2s;
+    overflow: hidden;
+}
+.dark .calendar-day {
+    border-color: #374151; /* gray-700 */
+    background-color: #1f2937; /* gray-800 */
+}
+.calendar-day.other-month {
+    background-color: #f3f4f6; /* gray-100 */
+    opacity: 0.7;
+}
+.dark .calendar-day.other-month {
+    background-color: #374151; /* gray-700 */
+    opacity: 0.7;
+}
+.calendar-day.today {
+    border-color: var(--color-primary-600);
+    background-color: var(--color-primary-50);
+}
+.dark .calendar-day.today {
+    border-color: var(--color-primary-700);
+    background-color: #263245; /* Fundo azul escuro sutil */
+}
+.day-number {
+    display: block;
+    padding: 0.5rem;
+    font-weight: 500;
+    font-size: 0.875rem;
+    text-align: right;
+    color: #6b7280; /* gray-500 */
+}
+.dark .day-number {
+    color: #9ca3af; /* gray-400 */
+}
+.calendar-day.today .day-number {
+    color: var(--color-primary-700);
+    font-weight: 700;
+}
+.dark .calendar-day.today .day-number {
+    color: var(--color-primary-400);
+}
+.day-items {
+    flex: 1;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    min-height: 60px;
+}
+
+/* --- Estilos do Calendário (Visão Dia/Semana) --- */
+.day-time-slot {
+    border-top: 1px dashed #d1d5db; /* gray-300 */
+    padding: 4px;
+}
+.dark .day-time-slot {
+    border-top-color: #4b5563; /* gray-600 */
+}
+.day-time-slot:first-child {
+    border-top: none;
+}
+.all-day-slot {
+    border-bottom: 1px solid #d1d5db;
+    border-top: none;
+    background-color: #f9fafb;
+}
+.dark .all-day-slot {
+    border-bottom-color: #4b5563;
+    background-color: #1f2937;
+}
+/* Destaque "Hoje" para o slot de dia inteiro */
+.dark .calendar-day.today .all-day-slot,
+.dark .agenda-day-container.today .all-day-slot {
+     background-color: #263245;
+}
+.calendar-day.today .all-day-slot,
+.agenda-day-container.today .all-day-slot {
+     background-color: var(--color-primary-50);
+}
+
+.slot-title {
+    font-size: 0.75rem; /* text-xs */
+    font-weight: 500;
+    color: #6b7280; /* gray-500 */
+    margin-bottom: 4px;
+    flex-shrink: 0;
+}
+.slot-title-all-day {
+    font-size: 0.8rem; /* text-xs */
+    font-weight: 500;
+    color: #374151; /* gray-700 */
+    margin-bottom: 4px;
+    flex-shrink: 0;
+    text-align: center;
+}
+.dark .slot-title {
+    color: #9ca3af; /* gray-400 */
+}
+.dark .slot-title-all-day {
+    color: #d1d5db; /* gray-300 */
+}
+
+.slot-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 4px;
+    min-height: 30px;
+}
+
+/* Estilos da Visão de Semana (Agenda) */
+.agenda-day-container {
+    border: 1px solid #e5e7eb; /* gray-200 */
+    border-radius: 0.5rem; /* rounded-lg */
+    background-color: #ffffff; /* white */
+}
+.dark .agenda-day-container {
+    border-color: #374151; /* gray-700 */
+    background-color: #1f2937; /* gray-800 */
+}
+.agenda-day-container.today {
+    border-color: var(--color-primary-600);
+}
+.dark .agenda-day-container.today {
+    border-color: var(--color-primary-700);
+}
+
+.agenda-day-header {
+    padding: 0.75rem 1rem;
+    font-size: 1.125rem; /* text-lg */
+    font-weight: 600; /* semibold */
+    background-color: #f9fafb; /* gray-50 */
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937; /* gray-800 */
+}
+.dark .agenda-day-header {
+    background-color: #374151; /* gray-700 */
+    border-bottom-color: #4b5563; /* gray-600 */
+    color: #f3f4f6; /* gray-100 */
+}
+.agenda-day-container.today .agenda-day-header {
+    background-color: var(--color-primary-50);
+    color: var(--color-primary-800);
+    border-bottom-color: var(--color-primary-100);
+}
+.dark .agenda-day-container.today .agenda-day-header {
+    background-color: #263245;
+    color: var(--color-primary-400);
+    border-bottom-color: var(--color-primary-700);
+}
+
+
+/* --- Estilos de Drag-and-Drop --- */
+#pending-list li[draggable="true"] {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Botão de excluir na lista "Para Agendar" */
+.delete-pending-btn {
+    background: none;
+    border: none;
+    color: #ef4444; /* red-500 */
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0 0.5rem;
+    opacity: 0.6;
+    transition: opacity 0.2s, transform 0.2s;
+}
+.delete-pending-btn:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+.delete-pending-btn:active {
+    transform: scale(0.95);
+}
+.dark .delete-pending-btn {
+    color: #f87171; /* red-400 */
+}
+
+/* Item agendado (no calendário) */
+.scheduled-item {
+    padding: 6px;
+    padding-left: 10px;
+    background-color: #ffffff; /* white */
+    border-left: 4px solid #ef4444; /* VERMELHO (red-500) - Padrão */
+    border-radius: 0.375rem; /* rounded-md */
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
+    cursor: grab;
+    font-size: 0.8rem;
+    line-height: 1.1;
+    flex-shrink: 0;
+    color: #1f2937; /* gray-800 */
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.dark .scheduled-item {
+    background-color: #4b5563; /* gray-600 */
+    border-left-color: #f87171; /* VERMELHO CLARO (red-400) */
+    color: #ffffff; /* white */
+}
+
+/* Cores de Status do Item Agendado */
+.scheduled-item-completed { /* VERDE */
+    border-left-color: #22c55e; /* green-500 */
+}
+.dark .scheduled-item-completed {
+    border-left-color: #4ade80; /* green-400 */
+}
+.scheduled-item-warning { /* AMARELO */
+    border-left-color: #eab308; /* yellow-500 */
+}
+.dark .scheduled-item-warning {
+    border-left-color: #facc15; /* yellow-400 */
+}
+
+/* Hover (Não-arrastando) */
+.scheduled-item:not([draggable="true"]) { 
+    cursor: pointer;
+}
+.scheduled-item:hover:not([draggable="true"]) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Item ORIGINAL sendo arrastado */
+.dragging {
+    opacity: 0.4 !important;
+    transform: scale(0.95);
+    box-shadow: none !important;
+    background-color: #f3f4f6 !important;
+}
+.dark .dragging {
+    opacity: 0.4 !important;
+    background-color: #374151 !important;
+}
+
+/* Destaque da zona de drop */
+.drag-over {
+    background-color: var(--color-primary-100) !important;
+}
+.dark .drag-over {
+    background-color: #263245 !important;
+}
+
+
+/* --- Notificação de Moedas (Toast) --- */
+#coin-toast {
+    transform: translateY(200px);
+    opacity: 0;
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+#coin-toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* --- Modal de Ranking --- */
+.ranking-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background-color: #f9fafb; /* gray-50 */
+    border: 1px solid #e5e7eb; /* gray-200 */
+    border-radius: 0.5rem; /* rounded-lg */
+}
+.dark .ranking-item {
+    background-color: #374151; /* gray-700 */
+    border-color: #4b5563; /* gray-600 */
+}
+/* Destaque usuário atual */
+.ranking-item.current-user {
+    border-color: var(--color-primary-500);
+    background-color: var(--color-primary-50);
+}
+.dark .ranking-item.current-user {
+    border-color: var(--color-primary-700);
+    background-color: #263245;
+}
+.ranking-item .rank {
+    font-size: 1.125rem; /* text-lg */
+    font-weight: 700; /* bold */
+    color: #6b7280; /* gray-500 */
+    min-width: 30px;
+}
+.dark .ranking-item .rank {
+    color: #9ca3af; /* gray-400 */
+}
+.ranking-item.current-user .rank {
+    color: var(--color-primary-600);
+}
+.dark .ranking-item.current-user .rank {
+    color: var(--color-primary-400);
+}
+.ranking-item .name {
+    font-size: 1rem; /* text-base */
+    font-weight: 500; /* medium */
+    color: #1f2937; /* gray-800 */
+}
+.dark .ranking-item .name {
+    color: #f3f4f6; /* gray-100 */
+}
+.ranking-item.current-user .name {
+    font-weight: 700; /* bold */
+    color: var(--color-primary-700);
+}
+.dark .ranking-item.current-user .name {
+    color: var(--color-primary-400);
+}
+.ranking-item .coins {
+    font-size: 1.125rem; /* text-lg */
+    font-weight: 700; /* bold */
+    color: #ca8a04; /* yellow-600 */
+}
+.dark .ranking-item .coins {
+    color: #facc15; /* yellow-400 */
+}
+
+
+/* --- Estilos da Barra de Rolagem --- */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f5f9; /* gray-100 */
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1; /* gray-300 */
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8; /* gray-400 */
+}
+.dark ::-webkit-scrollbar-track {
+    background: #1f2937; /* gray-800 */
+}
+.dark ::-webkit-scrollbar-thumb {
+    background: #4b5563; /* gray-600 */
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: #6b7280; /* gray-500 */
+}
+
+/* --- Transição de Foco (Inputs) --- */
+input[type="text"],
+input[type="password"],
+input[type="number"],
+textarea {
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+
+/* --- Animações de Ícones (Hover) --- */
+#settings-btn svg,
+#prev-btn svg,
+#next-btn svg,
+#logout-btn-main svg,
+#close-ranking-btn svg,
+#close-settings-btn svg,
+#close-admin-btn svg,
+#close-admin-users-btn svg {
+    transition: transform 0.4s ease-in-out, color 0.3s ease;
+}
+
+/* Rotação */
+#settings-btn:hover svg {
+    transform: rotate(90deg);
+}
+#close-ranking-btn:hover svg,
+#close-settings-btn:hover svg,
+#close-admin-btn:hover svg {
+    transform: rotate(180deg);
+    color: #ef4444; /* red-500 */
+}
+.dark #close-ranking-btn:hover svg,
+.dark #close-settings-btn:hover svg,
+.dark #close-admin-btn:hover svg {
+    color: #f87171; /* red-400 */
+}
+
+/* Movimento */
+#prev-btn:hover svg,
+#close-admin-users-btn:hover svg {
+    transform: translateX(-3px);
+}
+#next-btn:hover svg {
+    transform: translateX(3px);
+}
+#logout-btn-main:hover svg {
+    transform: translateX(2px);
+}
+
+/* Brilho */
+@keyframes shine {
+    0%, 100% { 
+        filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.4));
+    }
+    50% { 
+        filter: drop-shadow(0 0 8px rgba(251, 191, 36, 1));
+    }
+}
+#ranking-btn svg {
+    transition: transform 0.3s ease;
+}
+#ranking-btn:hover svg {
+    animation: shine 1.5s infinite ease-in-out;
+    transform: scale(1.1);
+}
+
+/* --- Animações de Sol/Lua (Dark Mode) --- */
+/* Sol (visível no modo claro) */
+#auth-icon-sun, #settings-icon-sun {
+    opacity: 1;
+    transform: translateY(0);
+    transition: all 0.5s ease-in-out;
+    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.5));
+}
+/* Lua (escondida no modo claro) */
+#auth-icon-moon, #settings-icon-moon {
+    opacity: 0;
+    transform: translateY(100%);
+    transition: all 0.5s ease-in-out;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+}
+/* Modo Escuro (Lua visível, Sol escondido) */
+.dark #auth-icon-sun, .dark #settings-icon-sun {
+    opacity: 0;
+    transform: translateY(-100%);
+    filter: none;
+}
+.dark #auth-icon-moon, .dark #settings-icon-moon {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+/* --- Estilos do Modo Admin --- */
+#admin-mode-indicator {
+    animation: pulse-red-text 1.5s infinite;
+}
+
+/* Toggle Switch (Interruptor) */
+.toggle-switch {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    background-color: #9ca3af; /* Cor cinza quando desligado */
+    border-radius: 34px;
+    transition: background-color 0.3s;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.toggle-switch::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: white;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.3s ease-in-out;
+}
+.toggle-switch:checked {
+    background-color: var(--color-primary-600);
+}
+.toggle-switch:checked::before {
+    transform: translateX(20px);
+}
+
+/* Lista de Usuários no Admin */
+.admin-user-item {
+    display: flex;
+    flex-wrap: wrap; /* Permite quebrar a linha em telas pequenas */
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background-color: #f3f4f6; /* gray-100 */
+    border: 1px solid #e5e7eb; /* gray-200 */
+    border-radius: 0.5rem; /* rounded-lg */
+}
+.dark .admin-user-item {
+    background-color: #374151; /* gray-700 */
+    border-color: #4b5563; /* gray-600 */
+}
+.admin-user-item .admin-save-coins-btn,
+.admin-user-item .admin-delete-user-btn {
+    transition: all 0.2s ease-in-out;
+}
+.admin-user-item .admin-save-coins-btn:hover,
+.admin-user-item .admin-delete-user-btn:hover {
+    transform: scale(1.05);
+}
+.admin-user-item .admin-save-coins-btn:active,
+.admin-user-item .admin-delete-user-btn:active {
+    transform: scale(0.95);
+}
+
+
+/* --- Animações do Calendário (Troca de vista/mês) --- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+}
+.calendar-fade-in {
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes slideInFromLeft {
+    from { opacity: 0; transform: translateX(-50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+.calendar-slide-in-left {
+    animation: slideInFromLeft 0.4s ease-out;
+}
+
+@keyframes slideInFromRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+.calendar-slide-in-right {
+    animation: slideInFromRight 0.4s ease-out;
+}
